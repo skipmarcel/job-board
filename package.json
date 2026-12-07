@@ -1,0 +1,12 @@
+{
+  "name": "jobboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal job-application tracker that stores everything in a folder on your computer.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --open",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobBoard</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Categories">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+      </span>
+      <span class="brand-name">JobBoard</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" id="newJobBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New application
+    </button>
+    <div class="side-group">
+      <div class="side-label">Categories</div>
+      <div id="catList"></div>
+    </div>
+    <div class="side-group">
+      <div class="side-label">Needs attention</div>
+      <div id="attnList"></div>
+    </div>
+    <div class="side-group">
+      <div class="side-label">Closed</div>
+      <div id="closedList"></div>
+    </div>
+    <div class="side-foot" id="dataDir"></div>
+  </nav>
+
+  <section class="list" aria-label="Applications">
+    <div class="list-head">
+      <h1 id="listTitle">All applications</h1>
+      <span class="muted" id="listCount"></span>
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5D6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr-only">Search applications</span>
+      <input type="search" id="search" placeholder="Search company, role or contact">
+    </label>
+    <div id="rows" class="rows"></div>
+  </section>
+
+  <main class="detail" id="detail"></main>
+</div>
+
+<dialog id="newDialog" aria-labelledby="newTitle">
+  <form id="newForm" method="dialog" class="new-form">
+    <h2 id="newTitle">New application</h2>
+    <div class="grid2">
+      <label>Company<input name="company" required autocomplete="off"></label>
+      <label>Role<input name="role" autocomplete="off"></label>
+      <label>Category<select name="category" id="newCategory"></select></label>
+      <label>Status<select name="status" id="newStatus"></select></label>
+      <label>Date applied<input type="date" name="appliedDate" id="newDate"></label>
+      <label>Found via<input name="source" placeholder="LinkedIn, referral…"></label>
+      <label>Company website<input name="companyUrl" type="url" placeholder="https://"></label>
+      <label>Job posting URL<input name="postingUrl" type="url" placeholder="https://"></label>
+      <label class="span2">Location<input name="location" placeholder="San Francisco · Hybrid"></label>
+      <label class="span2">Job description<textarea name="description" rows="6" placeholder="Paste the posting so you keep a copy"></textarea></label>
+      <label>Resume (PDF)<input type="file" name="resume" accept="application/pdf"></label>
+      <label>Cover letter (PDF)<input type="file" name="cover" accept="application/pdf"></label>
+    </div>
+    <p class="form-error" id="newError" role="alert"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="newCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="newSave">Save application</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>
