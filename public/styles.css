@@ -154,6 +154,7 @@ a:hover { color: var(--accent-dark); }
 .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
 
 .desc { width: calc(100% + 20px); min-height: 160px; resize: vertical; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; margin: -8px -10px; line-height: 1.6; color: #2A2D35; background: #FCFCFA; }
+.notes-box { min-height: 100px; }
 .desc:hover { border-color: var(--field); }
 .desc:focus { outline: none; border-color: var(--accent); background: #fff; }
 

@@ -147,7 +147,7 @@
       if (f === 'attn:interviewing' && j.status !== 'Interviewing') return false;
       if (f === 'closed:rejected' && j.status !== 'Rejected') return false;
       if (!q) return true;
-      const hay = [j.company, j.role, j.location, j.source, ...(j.contacts || []).map((c) => c.name + ' ' + c.email)].join(' ').toLowerCase();
+      const hay = [j.company, j.role, j.location, j.source, j.notes, ...(j.contacts || []).map((c) => c.name + ' ' + c.email)].join(' ').toLowerCase();
       return hay.includes(q);
     });
   }
@@ -259,11 +259,18 @@
       <textarea id="f-desc" class="desc" data-field="description" placeholder="Paste the job description here">${esc(j.description)}</textarea>
     </section>
 
+    <section class="card">
+      <div class="card-head"><h3>Notes</h3><span class="muted">Anything else about this application</span></div>
+      <label class="sr-only" for="f-notes">Notes</label>
+      <textarea id="f-notes" class="desc notes-box" data-field="notes" placeholder="Thoughts, salary range, questions to ask, how it went…">${esc(j.notes)}</textarea>
+    </section>
+
     <div class="cards">
       <section class="card" id="contactsCard">${contactsHtml(j)}</section>
       <section class="card" id="fuCard">${followUpsHtml(j)}</section>
     </div>`;
     autosize($('#f-desc'));
+    autosize($('#f-notes'), 100);
   }
 
   function linkRow(label, field, value) {
@@ -353,10 +360,10 @@
   const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
   // Grow the description box to fit its text, up to DESC_MAX_HEIGHT; past that it scrolls.
   const DESC_MAX_HEIGHT = 320;
-  function autosize(t) {
+  function autosize(t, min = 160) {
     if (!t) return;
     t.style.height = 'auto';
-    t.style.height = Math.min(DESC_MAX_HEIGHT, Math.max(160, t.scrollHeight + 4)) + 'px';
+    t.style.height = Math.min(DESC_MAX_HEIGHT, Math.max(min, t.scrollHeight + 4)) + 'px';
   }
 
   function renderAll() {
@@ -468,6 +475,7 @@
 
   document.addEventListener('input', (e) => {
     if (e.target.id === 'f-desc') autosize(e.target);
+    if (e.target.id === 'f-notes') autosize(e.target, 100);
     if (e.target.id === 'search') { state.q = e.target.value; renderList(); }
   });
 
