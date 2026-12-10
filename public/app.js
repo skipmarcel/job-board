@@ -361,8 +361,12 @@
   const DESC_MAX_HEIGHT = 320;
   function autosize(t, min = 160) {
     if (!t) return;
+    // Cap the height while measuring: letting the box open fully would lose its scroll position.
+    t.style.maxHeight = DESC_MAX_HEIGHT + 'px';
     t.style.height = 'auto';
-    t.style.height = Math.min(DESC_MAX_HEIGHT, Math.max(min, t.scrollHeight + 4)) + 'px';
+    const height = Math.min(DESC_MAX_HEIGHT, Math.max(min, t.scrollHeight + 4)) + 'px';
+    t.style.height = height;
+    t.style.maxHeight = ''; // still resizable by dragging the corner
   }
 
   function renderAll() {

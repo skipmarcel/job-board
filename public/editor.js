@@ -139,7 +139,14 @@ window.RichText = (function () {
     return true;
   }
 
+  // The browser scrolls the box when it applies formatting, so hold everything where it was.
   function format(btn) {
+    const held = [];
+    for (let e = btn.closest('.editor').querySelector('.rich'); e; e = e.parentElement) held.push([e, e.scrollTop]);
+    applyFormat(btn);
+    held.forEach(([e, y]) => { if (e.scrollTop !== y) e.scrollTop = y; });
+  }
+  function applyFormat(btn) {
     const box = btn.closest('.editor').querySelector('.rich');
     if (document.activeElement !== box) {
       box.focus({ preventScroll: true });
@@ -168,6 +175,15 @@ window.RichText = (function () {
     if (e.key !== 'Enter' || e.isComposing || e.metaKey || e.ctrlKey || !boxOf(e.target)) return;
     e.preventDefault();
     document.execCommand('insertLineBreak');
+  });
+  // Keyboard shortcuts go through the toolbar too, so they behave the same.
+  document.addEventListener('keydown', (e) => {
+    const box = boxOf(e.target);
+    if (!box || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+    const cmd = { b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()];
+    if (!cmd) return;
+    e.preventDefault();
+    format(box.closest('.editor').querySelector(`[data-format="${cmd}"]`));
   });
   // Pasted text comes in plain, without the website's fonts and colours.
   function insertPlain(text) {
