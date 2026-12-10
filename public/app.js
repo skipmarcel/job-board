@@ -260,8 +260,7 @@
 
     <section class="card">
       <div class="card-head"><h3>Notes</h3><span class="muted">Anything else about this application</span></div>
-      <label class="sr-only" for="f-notes">Notes</label>
-      <textarea id="f-notes" class="desc notes-box" data-field="notes" placeholder="Thoughts, salary range, questions to ask, how it went…">${esc(j.notes)}</textarea>
+      ${RichText.markup({ id: 'f-notes', className: 'notes-box', label: 'Notes', placeholder: 'Thoughts, salary range, questions to ask, how it went…', text: j.notes, html: j.notesHtml })}
     </section>
 
     <div class="cards">
@@ -476,13 +475,15 @@
     }
   });
 
-  // The description is a rich-text box, which has no change event: save it on leaving if it's different.
+  // Rich-text boxes have no change event: save them on leaving if they're different.
+  const RICH_FIELDS = { 'f-desc': 'description', 'f-notes': 'notes' };
   document.addEventListener('focusout', (e) => {
     const j = selected();
-    if (e.target.id !== 'f-desc' || !j) return;
+    const field = RICH_FIELDS[e.target.id], htmlField = field + 'Html';
+    if (!field || !j) return;
     const { text, html } = RichText.read(e.target);
-    if (text === (j.description || '').replace(/\r\n?/g, '\n').trim() && html === (j.descriptionHtml || '')) return;
-    save({ description: text, descriptionHtml: html });
+    if (text === (j[field] || '').replace(/\r\n?/g, '\n').trim() && html === (j[htmlField] || '')) return;
+    save({ [field]: text, [htmlField]: html });
   });
 
   document.addEventListener('input', (e) => {

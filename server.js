@@ -34,7 +34,7 @@ const DEFAULT_SETTINGS = {
 
 const EDITABLE = [
   'company', 'role', 'category', 'status', 'location', 'source', 'appliedDate', 'followUpOn',
-  'companyUrl', 'postingUrl', 'description', 'descriptionHtml', 'notes', 'contacts', 'followUps',
+  'companyUrl', 'postingUrl', 'description', 'descriptionHtml', 'notes', 'notesHtml', 'contacts', 'followUps',
   'statusBeforeRejected', // remembered so the card's ✕ button can undo a rejection
 ];
 const FILE_KINDS = { resume: { field: 'resumeFile', label: 'Resume' }, cover: { field: 'coverFile', label: 'Cover Letter' } };
@@ -135,7 +135,7 @@ async function createJob(input) {
     id,
     company: '', role: '', category: settings.categories[0], status: settings.statuses[0],
     location: '', source: '', appliedDate: today(), followUpOn: '',
-    companyUrl: '', postingUrl: '', description: '', descriptionHtml: '', notes: '',
+    companyUrl: '', postingUrl: '', description: '', descriptionHtml: '', notes: '', notesHtml: '',
     contacts: [], followUps: [], resumeFile: '', coverFile: '',
     ...data,
     createdAt: now, updatedAt: now,

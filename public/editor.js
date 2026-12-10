@@ -1,4 +1,4 @@
-/* A small rich-text box: bold, italic, underline, highlight. Used for the job description.
+/* A small rich-text box: bold, italic, underline, highlight. Used for the job description and notes.
    Formatting is reduced to <b> <i> <u> <mark> plus newlines, so nothing else (scripts, styles,
    links from a pasted page) is ever saved or shown. */
 window.RichText = (function () {
@@ -82,12 +82,12 @@ window.RichText = (function () {
     return esc(text);
   }
 
-  function markup({ id, label, placeholder, text, html }) {
+  function markup({ id, label, placeholder, text, html, className = '' }) {
     return `<div class="editor">
       <div class="tools" role="toolbar" aria-label="Formatting" aria-controls="${id}">
         ${TOOLS.map((t) => `<button type="button" class="tool" data-format="${t.cmd}" title="${t.hint}" aria-label="${t.label}"${t.cmd === 'clear' ? '' : ' aria-pressed="false"'}>${t.face}</button>`).join('')}
       </div>
-      <div id="${id}" class="desc rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(label)}" data-placeholder="${esc(placeholder)}">${show(text, html)}</div>
+      <div id="${id}" class="desc rich ${className}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(label)}" data-placeholder="${esc(placeholder)}">${show(text, html)}</div>
     </div>`;
   }
 

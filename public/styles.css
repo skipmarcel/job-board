@@ -158,7 +158,7 @@ a:hover { color: var(--accent-dark); }
 .desc:hover { border-color: var(--field); }
 .desc:focus { outline: none; border-color: var(--accent); background: #fff; }
 
-/* Rich-text box: a toolbar joined to the top of the job description */
+/* Rich-text box: a toolbar joined to the top of the job description and notes */
 .editor { margin: -8px -10px; border: 1px solid var(--line-2); border-radius: 8px; background: #FCFCFA; overflow: hidden; }
 .editor:hover { border-color: var(--field); }
 .editor:focus-within { border-color: var(--accent); }
