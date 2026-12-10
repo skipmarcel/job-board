@@ -158,6 +158,27 @@ a:hover { color: var(--accent-dark); }
 .desc:hover { border-color: var(--field); }
 .desc:focus { outline: none; border-color: var(--accent); background: #fff; }
 
+/* Rich-text box: a toolbar joined to the top of the job description */
+.editor { margin: -8px -10px; border: 1px solid var(--line-2); border-radius: 8px; background: #FCFCFA; overflow: hidden; }
+.editor:hover { border-color: var(--field); }
+.editor:focus-within { border-color: var(--accent); }
+.editor .desc { width: 100%; margin: 0; border: 0; border-radius: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line-2); background: #fff; }
+.tool { min-width: 34px; height: 32px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+.tool:hover { background: #F0F0EB; }
+.tool[aria-pressed="true"] { background: #E3EAFD; color: var(--accent-dark); }
+.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tool b, .tool i, .tool u { font-size: 14px; }
+.tool i { font-family: Georgia, serif; }
+.tool .hl { background: #FFE98A; color: var(--ink); padding: 1px 5px; border-radius: 3px; }
+.tool[data-format="clear"] { margin-left: auto; color: var(--muted); }
+.rich { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.rich:empty::before { content: attr(data-placeholder); color: #757575; pointer-events: none; }
+.new-desc { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.new-desc-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.new-desc .editor { margin: 0; border-color: var(--field); background: #fff; }
+.new-desc .desc { min-height: 140px; max-height: 260px; background: #fff; }
+
 .person { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line-2); border-radius: 10px; }
 .person-av { width: 40px; height: 40px; border-radius: 50%; background: #EEF0F3; color: var(--ink-2); font-weight: 600; display: grid; place-items: center; flex: none; }
 .person-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
@@ -213,6 +234,7 @@ dialog::backdrop { background: rgba(22,24,29,.45); }
 /* Wide windows: the three columns fill the window and each scrolls on its own, so the sidebar never moves. */
 @media (min-width: 901px) {
   .app { height: 100vh; overflow: hidden; flex-wrap: nowrap; }
+  .detail { position: relative; } /* keeps visually hidden inputs from stretching the page */
   .sidebar, .list, .detail { overflow-y: auto; overscroll-behavior: contain; }
   .list { position: static; max-height: none; }
 }

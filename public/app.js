@@ -255,8 +255,7 @@
 
     <section class="card">
       <div class="card-head"><h3>Job description</h3><span class="muted">Saved copy, in case the posting comes down</span></div>
-      <label class="sr-only" for="f-desc">Job description</label>
-      <textarea id="f-desc" class="desc" data-field="description" placeholder="Paste the job description here">${esc(j.description)}</textarea>
+      ${RichText.markup({ id: 'f-desc', label: 'Job description', placeholder: 'Paste the job description here', text: j.description, html: j.descriptionHtml })}
     </section>
 
     <section class="card">
@@ -473,6 +472,15 @@
     }
   });
 
+  // The description is a rich-text box, which has no change event: save it on leaving if it's different.
+  document.addEventListener('focusout', (e) => {
+    const j = selected();
+    if (e.target.id !== 'f-desc' || !j) return;
+    const { text, html } = RichText.read(e.target);
+    if (text === (j.description || '').replace(/\r\n?/g, '\n').trim() && html === (j.descriptionHtml || '')) return;
+    save({ description: text, descriptionHtml: html });
+  });
+
   document.addEventListener('input', (e) => {
     if (e.target.id === 'f-desc') autosize(e.target);
     if (e.target.id === 'f-notes') autosize(e.target, 100);
@@ -519,6 +527,7 @@
     if (state.filter.startsWith('cat:')) $('#newCategory').value = state.filter.slice(4);
     $('#newStatus').innerHTML = state.meta.statuses.map((c) => `<option>${esc(c)}</option>`).join('');
     $('#newDate').value = today();
+    $('#newDesc').innerHTML = RichText.markup({ id: 'f-newdesc', label: 'Job description', placeholder: 'Paste the posting so you keep a copy' });
     $('#newError').textContent = '';
     dlg.showModal();
     f.company.focus();
@@ -531,8 +540,11 @@
     const btn = $('#newSave');
     const fd = new FormData(f);
     const data = {};
-    ['company', 'role', 'category', 'status', 'appliedDate', 'source', 'companyUrl', 'postingUrl', 'location', 'description']
+    ['company', 'role', 'category', 'status', 'appliedDate', 'source', 'companyUrl', 'postingUrl', 'location']
       .forEach((k) => (data[k] = String(fd.get(k) || '').trim()));
+    const desc = RichText.read($('#f-newdesc'));
+    data.description = desc.text;
+    data.descriptionHtml = desc.html;
     if (!data.company) { $('#newError').textContent = 'Company is required.'; return; }
     btn.disabled = true;
     try {

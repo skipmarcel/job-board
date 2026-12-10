@@ -6,7 +6,7 @@ JobBoard runs on your own computer and saves everything to a plain folder you ca
 
 - Track each application's company, role, status, links and the date you applied
 - Keep the exact resume and cover letter you sent to each company
-- Save a copy of the job description in case the posting comes down
+- Save a copy of the job description in case the posting comes down, and bold or highlight the parts that matter
 - Keep general notes on each application (salary, questions to ask, how it went)
 - Log emails, callbacks and interviews, and get reminded when a follow-up is due
 - Keep notes on recruiters and other contacts

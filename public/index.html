@@ -66,7 +66,7 @@
       <label>Company website<input name="companyUrl" type="url" placeholder="https://"></label>
       <label>Job posting URL<input name="postingUrl" type="url" placeholder="https://"></label>
       <label class="span2">Location<input name="location" placeholder="San Francisco · Hybrid"></label>
-      <label class="span2">Job description<textarea name="description" rows="6" placeholder="Paste the posting so you keep a copy"></textarea></label>
+      <div class="span2 new-desc"><span class="new-desc-label">Job description</span><div id="newDesc"></div></div>
       <label>Resume (PDF)<input type="file" name="resume" accept="application/pdf"></label>
       <label>Cover letter (PDF)<input type="file" name="cover" accept="application/pdf"></label>
     </div>
@@ -79,6 +79,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/editor.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
