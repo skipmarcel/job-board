@@ -4,7 +4,13 @@
 window.RichText = (function () {
   'use strict';
 
-  const HIGHLIGHT = '#FFE98A';
+  // Highlight colours. Saved as <mark>, <mark class="red"> and <mark class="green">.
+  const COLORS = {
+    h: { name: 'yellow', hex: '#FFE98A', rgb: 'rgb(255,233,138)' },
+    r: { name: 'red', hex: '#FFB9B3', rgb: 'rgb(255,185,179)' },
+    g: { name: 'green', hex: '#B4E8B0', rgb: 'rgb(180,232,176)' },
+  };
+  const KEYS = Object.keys(COLORS);
   const BLOCKS = /^(DIV|P|LI|UL|OL|H[1-6]|TR|TABLE|SECTION|ARTICLE|HEADER|FOOTER|BLOCKQUOTE|PRE)$/;
   const SKIP = /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|IFRAME|OBJECT|TITLE|TEXTAREA|SVG)$/i;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -13,19 +19,23 @@ window.RichText = (function () {
     { cmd: 'bold', label: 'Bold', hint: 'Bold (⌘B)', face: '<b>B</b>' },
     { cmd: 'italic', label: 'Italic', hint: 'Italic (⌘I)', face: '<i>I</i>' },
     { cmd: 'underline', label: 'Underline', hint: 'Underline (⌘U)', face: '<u>U</u>' },
-    { cmd: 'highlight', label: 'Highlight', hint: 'Highlight', face: '<span class="hl">Highlight</span>' },
+    ...KEYS.map((k) => ({ cmd: 'highlight', color: k, label: `Highlight ${COLORS[k].name}`, hint: `Highlight ${COLORS[k].name}`, face: `<span class="swatch" style="background-color:${COLORS[k].hex}"></span>` })),
     { cmd: 'clear', label: 'Clear formatting', hint: 'Remove formatting from the selected text', face: 'Clear' },
   ];
 
   const isClear = (c) => !c || c === 'transparent' || c === 'initial' || c === 'inherit' || /^rgba\(.*,\s*0\)$/.test(c);
 
-  // Read a DOM tree as a list of { text, marks } runs, where marks is some of "biuh".
+  // Which highlight (a key of COLORS) a background colour is; '' for none. An unknown colour counts as yellow.
+  const colorKey = (c) => isClear(c) ? '' : KEYS.find((k) => COLORS[k].rgb === c.replace(/\s/g, '')) || 'h';
+  const setColor = (m, key) => KEYS.forEach((k) => { m[k] = k === key; });
+
+  // Read a DOM tree as a list of { text, marks } runs, where marks is some of "biuhrg".
   function runsFrom(root) {
     const runs = [];
     const push = (text, m) => {
       text = text.replace(/ /g, ' ').replace(/\r\n?/g, '\n').replace(/[​﻿]/g, '');
       if (!text) return;
-      const marks = [...'biuh'].filter((k) => m[k]).join('');
+      const marks = [...'biu', ...KEYS].filter((k) => m[k]).join('');
       const last = runs[runs.length - 1];
       if (last && last.marks === marks) last.text += text; else runs.push({ text, marks });
     };
@@ -39,11 +49,11 @@ window.RichText = (function () {
         if (/^(B|STRONG)$/.test(n.tagName)) m.b = true;
         if (/^(I|EM)$/.test(n.tagName)) m.i = true;
         if (n.tagName === 'U') m.u = true;
-        if (n.tagName === 'MARK') m.h = true;
+        if (n.tagName === 'MARK') setColor(m, KEYS.find((k) => n.classList.contains(COLORS[k].name)) || 'h');
         if (s.fontWeight) m.b = s.fontWeight === 'bold' || +s.fontWeight >= 600;
         if (s.fontStyle) m.i = s.fontStyle === 'italic';
         if (/underline/.test(s.textDecoration)) m.u = true;
-        if (s.backgroundColor) m.h = !isClear(s.backgroundColor);
+        if (s.backgroundColor) setColor(m, colorKey(s.backgroundColor));
         const block = BLOCKS.test(n.tagName);
         if (block) newLine();
         walk(n, m);
@@ -56,10 +66,12 @@ window.RichText = (function () {
   }
 
   const TAGS = {
-    b: ['<b>', '</b>'], i: ['<i>', '</i>'], u: ['<u>', '</u>'], h: ['<mark>', '</mark>'],
+    b: ['<b>', '</b>'], i: ['<i>', '</i>'], u: ['<u>', '</u>'],
+    h: ['<mark>', '</mark>'], r: ['<mark class="red">', '</mark>'], g: ['<mark class="green">', '</mark>'],
   };
   // On screen a highlight is an inline style, which is the form the browser's own highlight command can undo.
-  const SCREEN = { ...TAGS, h: [`<span style="background-color:${HIGHLIGHT}">`, '</span>'] };
+  const SCREEN = { ...TAGS };
+  KEYS.forEach((k) => { SCREEN[k] = [`<span style="background-color:${COLORS[k].hex}">`, '</span>']; });
   const toHtml = (runs, tags) => runs.map((r) => {
     const ms = [...r.marks];
     return ms.map((m) => tags[m][0]).join('') + esc(r.text) + ms.reverse().map((m) => tags[m][1]).join('');
@@ -85,7 +97,7 @@ window.RichText = (function () {
   function markup({ id, label, placeholder, text, html, className = '' }) {
     return `<div class="editor">
       <div class="tools" role="toolbar" aria-label="Formatting" aria-controls="${id}">
-        ${TOOLS.map((t) => `<button type="button" class="tool" data-format="${t.cmd}" title="${t.hint}" aria-label="${t.label}"${t.cmd === 'clear' ? '' : ' aria-pressed="false"'}>${t.face}</button>`).join('')}
+        ${TOOLS.map((t) => `<button type="button" class="tool" data-format="${t.cmd}"${t.color ? ` data-color="${t.color}"` : ''} title="${t.hint}" aria-label="${t.label}"${t.cmd === 'clear' ? '' : ' aria-pressed="false"'}>${t.face}</button>`).join('')}
       </div>
       <div id="${id}" class="desc rich ${className}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(label)}" data-placeholder="${esc(placeholder)}">${show(text, html)}</div>
     </div>`;
@@ -93,7 +105,7 @@ window.RichText = (function () {
 
   // ---------- behaviour ----------
   const boxOf = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return e && e.closest('.rich'); };
-  const highlighted = () => document.queryCommandValue('backColor').replace(/\s/g, '') === 'rgb(255,233,138)'; // HIGHLIGHT
+  const typingColor = () => KEYS.find((k) => COLORS[k].rgb === document.queryCommandValue('backColor').replace(/\s/g, '')) || '';
   let lastRange = null; // where the selection was, so toolbar buttons also work from the keyboard
 
   function refresh() {
@@ -102,14 +114,15 @@ window.RichText = (function () {
     if (box && boxOf(sel.focusNode) === box) lastRange = { box, range: sel.getRangeAt(0).cloneRange() };
     document.querySelectorAll('.tool[aria-pressed]').forEach((b) => {
       const on = box && b.closest('.editor').contains(box)
-        && (b.dataset.format === 'highlight' ? inHighlight(sel, box) : document.queryCommandState(b.dataset.format));
+        && (b.dataset.format === 'highlight' ? highlightAt(sel, box) === b.dataset.color : document.queryCommandState(b.dataset.format));
       b.setAttribute('aria-pressed', String(!!on));
     });
   }
-  function inHighlight(sel, box) {
+  // The highlight colour at the cursor or the start of the selection.
+  function highlightAt(sel, box) {
     const r = sel.getRangeAt(0);
     let n = r.startContainer;
-    if (r.collapsed) return highlighted();
+    if (r.collapsed) return typingColor();
     // A selection starting at the very end of a text node really starts in the next one.
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) {
@@ -119,9 +132,9 @@ window.RichText = (function () {
       n = t; break;
     }
     for (let e = n.nodeType === 1 ? n : n.parentElement; e && e !== box; e = e.parentElement) {
-      if (e.style.backgroundColor) return !isClear(e.style.backgroundColor);
+      if (e.style.backgroundColor) return colorKey(e.style.backgroundColor);
     }
-    return false;
+    return '';
   }
 
   // Turn highlighting off while typing: end the highlight at the cursor and carry on after it.
@@ -159,8 +172,8 @@ window.RichText = (function () {
     const cmd = btn.dataset.format;
     if (cmd === 'highlight') {
       run('styleWithCSS', true);
-      const on = inHighlight(sel, box);
-      if (!(on && sel.isCollapsed && stepOut(sel, box))) run('hiliteColor', on ? 'transparent' : HIGHLIGHT);
+      const on = highlightAt(sel, box) === btn.dataset.color;
+      if (!(on && sel.isCollapsed && stepOut(sel, box))) run('hiliteColor', on ? 'transparent' : COLORS[btn.dataset.color].hex);
     } else if (cmd === 'clear') {
       run('removeFormat');
     } else run(cmd);
