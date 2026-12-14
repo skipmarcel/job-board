@@ -49,6 +49,21 @@ a:hover { color: var(--accent-dark); }
 .side-item .count { font-size: 12px; color: var(--side-muted); margin-left: auto; }
 .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.daily-sum { display: flex; justify-content: space-between; gap: 8px; padding: 0 12px 10px; font-size: 12px; color: var(--side-muted); }
+.daily-sum strong { color: #fff; font-size: 15px; font-weight: 600; margin-right: 3px; }
+.daily-bars { display: flex; gap: 4px; padding: 0 6px; }
+.day-bar {
+  flex: 1; min-width: 0; border: 0; border-radius: 6px; padding: 6px 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--side-muted); font-size: 11px;
+}
+.day-bar:hover { background: #22252C; color: #fff; }
+.day-bar[aria-current="true"] { background: #2A2D35; color: #fff; }
+.day-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.day-track { width: 10px; height: 44px; border-radius: 3px; background: #2A2D35; display: flex; align-items: flex-end; overflow: hidden; }
+.day-fill { width: 100%; background: #6B8BF0; border-radius: 3px; }
+.day-bar.is-today .day-fill { background: var(--accent); }
+.day-bar.is-today .day-name { color: #fff; font-weight: 600; }
+.day-count { font-variant-numeric: tabular-nums; }
 .side-foot { margin-top: auto; font-size: 12px; color: var(--side-muted); padding: 0 12px; word-break: break-all; }
 
 /* Buttons */

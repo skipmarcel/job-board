@@ -26,6 +26,7 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const isoDay = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const uid = () => Math.random().toString(16).slice(2, 12);
   const fmtDate = (iso) => {
     if (!iso) return '';
@@ -134,6 +135,34 @@
       </button>`;
     $('#attnList').innerHTML = attn.map(dotItem).join('');
     $('#closedList').innerHTML = closed.map(dotItem).join('');
+    renderDaily();
+  }
+
+  // Applications submitted on each of the last 7 days (by "Date applied"); click a day to list them.
+  function renderDaily() {
+    const now = new Date();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const iso = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+      days.push({ iso, count: state.jobs.filter((j) => j.appliedDate === iso).length });
+    }
+    const max = Math.max(1, ...days.map((d) => d.count));
+    const week = days.reduce((n, d) => n + d.count, 0);
+    const bars = days.map((d, i) => {
+      const date = new Date(d.iso + 'T12:00:00');
+      const name = i === 6 ? 'Today' : date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+      const key = 'day:' + d.iso;
+      return `
+      <button type="button" class="day-bar${i === 6 ? ' is-today' : ''}" data-filter="${key}" aria-current="${state.filter === key}"
+        aria-label="${esc(name)}: ${d.count} ${d.count === 1 ? 'application' : 'applications'}" title="${esc(name)}">
+        <span class="day-count">${d.count}</span>
+        <span class="day-track"><span class="day-fill" style="height:${Math.round((d.count / max) * 100)}%"></span></span>
+        <span class="day-name">${esc(date.toLocaleDateString(undefined, { weekday: 'narrow' }))}</span>
+      </button>`;
+    }).join('');
+    $('#dailyList').innerHTML = `
+      <div class="daily-sum"><span><strong>${days[6].count}</strong> today</span><span><strong>${week}</strong> last 7 days</span></div>
+      <div class="daily-bars">${bars}</div>`;
   }
 
   // ---------- list ----------
@@ -146,6 +175,7 @@
       if (f === 'attn:callback' && j.status !== 'Callback') return false;
       if (f === 'attn:interviewing' && j.status !== 'Interviewing') return false;
       if (f === 'closed:rejected' && j.status !== 'Rejected') return false;
+      if (f.startsWith('day:') && j.appliedDate !== f.slice(4)) return false;
       if (!q) return true;
       const hay = [j.company, j.role, j.location, j.source, j.notes, ...(j.contacts || []).map((c) => c.name + ' ' + c.email)].join(' ').toLowerCase();
       return hay.includes(q);
@@ -155,6 +185,7 @@
     const f = state.filter;
     if (f === 'all') return 'All applications';
     if (f.startsWith('cat:')) return f.slice(4);
+    if (f.startsWith('day:')) return f.slice(4) === today() ? 'Applied today' : 'Applied ' + fmtDate(f.slice(4));
     return { 'attn:followup': 'Follow-up due', 'attn:callback': 'Callbacks', 'attn:interviewing': 'Interviewing', 'closed:rejected': 'Rejected' }[f];
   }
   function renderList() {
