@@ -257,6 +257,7 @@ async function handle(req, res) {
   const [, resource, id, sub, kind] = parts;
 
   if (resource === 'presence' && req.method === 'GET') return trackTab(req, res);
+  if (resource === 'presence' && req.method === 'POST') return tabClosing(res);
 
   if (resource === 'meta' && req.method === 'GET') {
     return send(res, 200, { ...(await readSettings()), dataDir: DATA_DIR, canReveal: process.platform === 'darwin' });
@@ -317,13 +318,34 @@ async function handle(req, res) {
 }
 
 // ---------- stop when the last tab closes ----------
-// Each open tab holds a /api/presence connection. When none are left, wait a little
-// (so a reload or switching tabs doesn't count) and then shut down.
+// Each open tab holds a /api/presence connection. A tab that is really closing (or reloading)
+// also says so with POST /api/presence. When no connections are left:
+//  - after a "closing" message, wait a little (so a reload doesn't count) and shut down;
+//  - otherwise the connection most likely dropped because the Mac slept or the browser paused
+//    the tab, which reconnects on its own, so wait much longer before giving up.
 
 const IDLE_GRACE_MS = 15 * 1000;
+const DROPPED_GRACE_MS = 2 * 60 * 60 * 1000; // counts only time the Mac is awake
+const CLOSING_WINDOW_MS = 10 * 1000;
 const openTabs = new Set();
 let idleTimer = null;
+let lastClosingAt = 0;
 let server;
+
+function scheduleIdleStop() {
+  clearTimeout(idleTimer);
+  idleTimer = null;
+  if (openTabs.size) return;
+  const closedOnPurpose = Date.now() - lastClosingAt < CLOSING_WINDOW_MS;
+  idleTimer = setTimeout(shutDown, closedOnPurpose ? IDLE_GRACE_MS : DROPPED_GRACE_MS);
+}
+
+function tabClosing(res) {
+  lastClosingAt = Date.now();
+  send(res, 200, { ok: true });
+  // The connection may close just before or just after this message arrives.
+  setTimeout(scheduleIdleStop, 1000);
+}
 
 function trackTab(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
@@ -335,7 +357,7 @@ function trackTab(req, res) {
   req.on('close', () => {
     clearInterval(ping);
     openTabs.delete(res);
-    if (openTabs.size === 0) idleTimer = setTimeout(shutDown, IDLE_GRACE_MS);
+    scheduleIdleStop();
   });
 }
 

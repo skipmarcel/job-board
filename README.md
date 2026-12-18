@@ -64,6 +64,7 @@ If you've set up the JobBoard Mac app (`/Applications/JobBoard.app`), it starts 
 
 - If JobBoard isn't running, the app starts the server in the background and opens http://localhost:4321. If it's already running, the app just opens the page.
 - The server stops by itself about 15 seconds after you close the last JobBoard tab. Reloading the page, or closing one of several JobBoard tabs, doesn't stop it.
+- Closing the lid or letting the Mac sleep doesn't stop it, so a tab you left open keeps working when you come back. If JobBoard does stop while a tab is open, the tab shows a red banner and reconnects by itself once you open the JobBoard app again.
 - The server's messages go to `~/Library/Logs/JobBoard.log`.
 - The app looks for this folder at `~/Desktop/JobBoard`. If you move the folder, change `APP_DIR` in `/Applications/JobBoard.app/Contents/MacOS/JobBoard` to match.
 

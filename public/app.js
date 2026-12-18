@@ -53,11 +53,49 @@
     const opts = { method, headers: Object.assign({ 'X-JobBoard': '1' }, headers || {}) };
     if (body instanceof Blob) opts.body = body;
     else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
-    const res = await fetch(url, opts);
+    let res;
+    try {
+      res = await fetch(url, opts);
+    } catch {
+      setOffline(true);
+      throw new Error('JobBoard isn’t running, so that wasn’t saved. Open the JobBoard app to start it, then try again.');
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
+  // ---------- connection to the server ----------
+  // The open tab holds /api/presence so the server knows it's in use. If the server goes away
+  // (it stopped, or the Mac slept), show a banner; EventSource keeps retrying, and once the
+  // server is back the page refreshes its data and hides the banner.
+  let offline = false;
+  function setOffline(on) {
+    if (offline === on) return;
+    offline = on;
+    $('#offline').hidden = !on;
+  }
+  function connectPresence() {
+    const es = new EventSource('/api/presence');
+    es.onopen = async () => {
+      if (!offline) return;
+      try {
+        state.jobs = await api('GET', '/api/jobs');
+        if (!selected()) state.selId = state.jobs[0] ? state.jobs[0].id : null;
+        renderAll();
+      } catch { return; }
+      setOffline(false);
+      toast('Reconnected to JobBoard');
+    };
+    es.onerror = () => {
+      if (es.readyState === EventSource.CLOSED) setTimeout(connectPresence, 3000);
+      fetch('/api/meta', { cache: 'no-store' }).then(() => setOffline(false), () => setOffline(true));
+    };
+  }
+  // Tell the server this tab is really closing (or reloading), so it can stop soon after.
+  window.addEventListener('pagehide', () => {
+    fetch('/api/presence', { method: 'POST', keepalive: true, headers: { 'X-JobBoard': '1' } }).catch(() => {});
+  });
+
   function toast(msg, isError) {
     const t = $('#toast');
     t.textContent = msg;
@@ -612,7 +650,7 @@
       $('#dataDir').textContent = 'Saving to ' + meta.dataDir;
       $('#dataDir').title = meta.dataDir;
       renderAll();
-      new EventSource('/api/presence'); // keeps the server running while this tab is open
+      connectPresence(); // keeps the server running while this tab is open
     } catch (e) {
       $('#detail').innerHTML = '<div class="welcome"><h2>Can’t reach JobBoard</h2><p class="muted">JobBoard isn’t running. Click the JobBoard app to start it, or run npm start.</p></div>';
     }
