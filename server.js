@@ -33,7 +33,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const EDITABLE = [
-  'company', 'role', 'category', 'status', 'location', 'source', 'appliedDate', 'followUpOn',
+  'company', 'role', 'category', 'status', 'location', 'source', 'appliedDate', 'appliedTime', 'followUpOn',
   'companyUrl', 'postingUrl', 'description', 'descriptionHtml', 'notes', 'notesHtml', 'contacts', 'followUps',
   'statusBeforeRejected', // remembered so the card's ✕ button can undo a rejection
 ];
@@ -95,13 +95,21 @@ async function listJobs() {
     const job = await readJob(e.name);
     if (job) jobs.push(job);
   }
-  jobs.sort((a, b) => String(b.appliedDate || '').localeCompare(String(a.appliedDate || '')) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  // Newest first: by date applied, then by time applied (or, without one, when it was added).
+  jobs.sort((a, b) => String(b.appliedDate || '').localeCompare(String(a.appliedDate || '')) ||
+    (b.appliedTime || localTime(b.createdAt)).localeCompare(a.appliedTime || localTime(a.createdAt)));
   return jobs;
 }
 
 function today() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+// "HH:MM" in this computer's time zone, from an ISO timestamp.
+function localTime(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 
 function clean(input) {
@@ -119,6 +127,7 @@ function clean(input) {
     } else {
       out[k] = typeof v === 'string' ? v.slice(0, 100000) : '';
     }
+    if (k === 'appliedTime' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(out[k])) out[k] = '';
   }
   return out;
 }
@@ -134,12 +143,13 @@ async function createJob(input) {
   const job = {
     id,
     company: '', role: '', category: settings.categories[0], status: settings.statuses[0],
-    location: '', source: '', appliedDate: today(), followUpOn: '',
+    location: '', source: '', appliedDate: today(), appliedTime: '', followUpOn: '',
     companyUrl: '', postingUrl: '', description: '', descriptionHtml: '', notes: '', notesHtml: '',
     contacts: [], followUps: [], resumeFile: '', coverFile: '',
     ...data,
     createdAt: now, updatedAt: now,
   };
+  if (!job.appliedTime && job.appliedDate === today()) job.appliedTime = localTime(now);
   await fsp.mkdir(jobDir(id), { recursive: true });
   await writeJson(path.join(jobDir(id), 'job.json'), job);
   return job;

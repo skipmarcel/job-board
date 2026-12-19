@@ -36,6 +36,20 @@
     if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
     return d.toLocaleDateString(undefined, opts);
   };
+  const fmtTime = (hm) => {
+    if (!hm) return '';
+    const [h, m] = hm.split(':').map(Number);
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  };
+  // When the application was submitted ("HH:MM"). Applications saved before times were tracked
+  // fall back to when they were added to JobBoard, if that was on the day they were submitted.
+  const appliedTimeOf = (j) => {
+    if (j.appliedTime) return j.appliedTime;
+    const d = new Date(j.createdAt);
+    if (isNaN(d) || isoDay(d) !== j.appliedDate) return '';
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  };
+  const nowTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const catColor = (cat) => {
     const i = state.meta.categories.indexOf(cat);
     return PALETTE[(i < 0 ? state.meta.categories.length : i) % PALETTE.length];
@@ -249,7 +263,7 @@
         </span>
         <span class="row-meta">
           <span class="pill" style="background:${s[0]};color:${s[1]}">${esc(j.status)}</span>${due}
-          <span>Applied ${esc(fmtDate(j.appliedDate))}</span>
+          <span>Applied ${esc(fmtDate(j.appliedDate))}${appliedTimeOf(j) ? ', ' + esc(fmtTime(appliedTimeOf(j))) : ''}</span>
         </span>
       </button>
       </div>`;
@@ -299,6 +313,7 @@
         <div class="facts">
           <label class="fact">Location<input class="inline" data-field="location" value="${esc(j.location)}" placeholder="Add location"></label>
           <label class="fact">Date applied<input class="inline" type="date" data-field="appliedDate" value="${esc(j.appliedDate)}"></label>
+          <label class="fact">Time applied<input class="inline" type="time" data-field="appliedTime" value="${esc(appliedTimeOf(j))}"></label>
           <label class="fact">Found via<input class="inline" data-field="source" value="${esc(j.source)}" placeholder="LinkedIn, referral…"></label>
         </div>
       </div>
@@ -601,6 +616,7 @@
     if (state.filter.startsWith('cat:')) $('#newCategory').value = state.filter.slice(4);
     $('#newStatus').innerHTML = state.meta.statuses.map((c) => `<option>${esc(c)}</option>`).join('');
     $('#newDate').value = today();
+    $('#newTime').value = nowTime();
     $('#newDesc').innerHTML = RichText.markup({ id: 'f-newdesc', label: 'Job description', placeholder: 'Paste the posting so you keep a copy' });
     $('#newError').textContent = '';
     dlg.showModal();
@@ -614,7 +630,7 @@
     const btn = $('#newSave');
     const fd = new FormData(f);
     const data = {};
-    ['company', 'role', 'category', 'status', 'appliedDate', 'source', 'companyUrl', 'postingUrl', 'location']
+    ['company', 'role', 'category', 'status', 'appliedDate', 'appliedTime', 'source', 'companyUrl', 'postingUrl', 'location']
       .forEach((k) => (data[k] = String(fd.get(k) || '').trim()));
     const desc = RichText.read($('#f-newdesc'));
     data.description = desc.text;
